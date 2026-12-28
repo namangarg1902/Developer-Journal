@@ -1,0 +1,43 @@
+name: Add Daily Learning
+
+on:
+  workflow_dispatch:
+    inputs:
+      learning:
+        description: "What did you learn today?"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  add-learning:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Add learning to journal
+        run: python scripts/add_learning.py
+        env:
+          JOURNAL_LEARNING: ${{ inputs.learning }}
+
+      - name: Commit and push journal
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "docs: add daily learning"
+            git push
+          fi
